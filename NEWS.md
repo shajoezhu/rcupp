@@ -1,3 +1,7 @@
+# rcupp 0.1.6
+
+* Development version bumped from 0.1.5.
+
 # rcupp 0.1.5
 
 * Development version bumped from 0.1.4.
