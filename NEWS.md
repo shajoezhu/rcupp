@@ -1,3 +1,7 @@
+# rcupp 0.1.5
+
+* Development version bumped from 0.1.4.
+
 # rcupp 0.1.4
 
 * Add a generic R-level device-context handle `ctx_create()` / `ctx_destroy()` /
