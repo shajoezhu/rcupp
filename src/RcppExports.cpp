@@ -114,6 +114,36 @@ BEGIN_RCPP
     return R_NilValue;
 END_RCPP
 }
+// ctx_create_cpp
+SEXP ctx_create_cpp();
+RcppExport SEXP _rcupp_ctx_create_cpp() {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    rcpp_result_gen = Rcpp::wrap(ctx_create_cpp());
+    return rcpp_result_gen;
+END_RCPP
+}
+// ctx_destroy_cpp
+void ctx_destroy_cpp(SEXP s);
+RcppExport SEXP _rcupp_ctx_destroy_cpp(SEXP sSEXP) {
+BEGIN_RCPP
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< SEXP >::type s(sSEXP);
+    ctx_destroy_cpp(s);
+    return R_NilValue;
+END_RCPP
+}
+// ctx_abi_cpp
+int ctx_abi_cpp();
+RcppExport SEXP _rcupp_ctx_abi_cpp() {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    rcpp_result_gen = Rcpp::wrap(ctx_abi_cpp());
+    return rcpp_result_gen;
+END_RCPP
+}
 // pool_shutdown_cpp
 void pool_shutdown_cpp();
 RcppExport SEXP _rcupp_pool_shutdown_cpp() {
@@ -134,6 +164,9 @@ static const R_CallMethodDef CallEntries[] = {
     {"_rcupp_session_set_data_cpp", (DL_FUNC) &_rcupp_session_set_data_cpp, 3},
     {"_rcupp_session_fit_cpp", (DL_FUNC) &_rcupp_session_fit_cpp, 5},
     {"_rcupp_session_destroy_cpp", (DL_FUNC) &_rcupp_session_destroy_cpp, 1},
+    {"_rcupp_ctx_create_cpp", (DL_FUNC) &_rcupp_ctx_create_cpp, 0},
+    {"_rcupp_ctx_destroy_cpp", (DL_FUNC) &_rcupp_ctx_destroy_cpp, 1},
+    {"_rcupp_ctx_abi_cpp", (DL_FUNC) &_rcupp_ctx_abi_cpp, 0},
     {"_rcupp_pool_shutdown_cpp", (DL_FUNC) &_rcupp_pool_shutdown_cpp, 0},
     {NULL, NULL, 0}
 };

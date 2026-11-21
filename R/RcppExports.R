@@ -37,6 +37,18 @@ session_destroy_cpp <- function(s) {
     invisible(.Call(`_rcupp_session_destroy_cpp`, s))
 }
 
+ctx_create_cpp <- function() {
+    .Call(`_rcupp_ctx_create_cpp`)
+}
+
+ctx_destroy_cpp <- function(s) {
+    invisible(.Call(`_rcupp_ctx_destroy_cpp`, s))
+}
+
+ctx_abi_cpp <- function() {
+    .Call(`_rcupp_ctx_abi_cpp`)
+}
+
 pool_shutdown_cpp <- function() {
     invisible(.Call(`_rcupp_pool_shutdown_cpp`))
 }

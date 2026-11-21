@@ -10,6 +10,8 @@ JIT
 LinkingTo
 Lipschitz
 MiB
+XPtr
+ctx
 NVTX
 Nsight
 Rcpp

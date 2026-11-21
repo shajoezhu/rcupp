@@ -161,6 +161,62 @@ void session_destroy_cpp(SEXP s) {
   }
 }
 
+/* ---------------------------------------------------------------------------
+ * Generic device-context XPtr (Part A): an opaque void* from rcupp_ctx_create
+ * lives in an EXTPTRSXP with a finalizer that calls rcupp_ctx_destroy at GC --
+ * the same pattern as the P1 session above. This gives downstream packages a
+ * way to hold ONE rcupp_ctx across several .Call()s, amortising cublasCreate /
+ * cudaMalloc over repeated fits. rcupp itself gains NO algorithm and NO new C
+ * ABI callable: downstream takes R_ExternalPtrAddr() and invokes the existing
+ * rcupp_ctx_* / rcupp_buf_* / rcupp_d_* C ABI from inst/include/rcupp.h. Only
+ * these 3 R-level wrappers are added; rcupp_ctx_abi() stays 1.
+ * ------------------------------------------------------------------------- */
+
+static void rcupp_ctx_finalizer(SEXP s) {
+  void* h = R_ExternalPtrAddr(s);
+  if (h != NULL) {
+    rcupp_ctx_destroy(h);
+    R_ClearExternalPtr(s);
+  }
+}
+
+static SEXP rcupp_check_ctx(SEXP s) {
+  if (TYPEOF(s) != EXTPTRSXP) {
+    Rcpp::stop("'ctx' is not a valid rcupp device context (external pointer)");
+  }
+  void* h = R_ExternalPtrAddr(s);
+  if (h == NULL) {
+    Rcpp::stop("this rcupp device context has already been destroyed");
+  }
+  return s;
+}
+
+// [[Rcpp::export]]
+SEXP ctx_create_cpp() {
+  void* h = rcupp_ctx_create();
+  if (h == NULL) Rcpp::stop("rcupp: failed to create a device context");
+  SEXP s = PROTECT(R_MakeExternalPtr(h, R_NilValue, R_NilValue));
+  R_RegisterCFinalizerEx(s, rcupp_ctx_finalizer, TRUE);
+  Rf_setAttrib(s, R_ClassSymbol, Rf_mkString("rcupp_ctx"));
+  UNPROTECT(1);
+  return s;
+}
+
+// [[Rcpp::export]]
+void ctx_destroy_cpp(SEXP s) {
+  if (TYPEOF(s) != EXTPTRSXP) return;
+  void* h = R_ExternalPtrAddr(s);
+  if (h != NULL) {
+    rcupp_ctx_destroy(h);
+    R_ClearExternalPtr(s);
+  }
+}
+
+// [[Rcpp::export]]
+int ctx_abi_cpp() {
+  return rcupp_ctx_abi();
+}
+
 /* Release the process-global one-shot pool AND the diagnostic event pair at
  * unload (see .onUnload in zzz.R). Both are idempotent / no-ops on the CPU
  * shim. Order matters only in that both must run before the CUDA context and

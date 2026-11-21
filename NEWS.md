@@ -1,5 +1,16 @@
 # rcupp 0.1.4
 
+* Add a generic R-level device-context handle `ctx_create()` / `ctx_destroy()` /
+  `ctx_abi()` (an `EXTPTRSXP` wrapping `rcupp_ctx`, with a garbage-collection
+  finalizer), so a downstream `LinkingTo: rcupp` package can hold ONE context
+  across several native calls and amortize the fixed `cublasCreate` /
+  `cudaMalloc` setup over
+  repeated fits. This mirrors the existing `lasso_session()` XPtr pattern but
+  carries NO algorithm: downstream takes `R_ExternalPtrAddr()` and composes its
+  own solver from the existing `rcupp_ctx_*` / `rcupp_buf_*` / `rcupp_d_*` C ABI.
+  No new C ABI callable is registered, `rcupp_ctx_abi()` stays 1, and `rcupp`
+  remains algorithm-agnostic. The CPU fallback exposes the same API.
+
 * Development version bumped from 0.1.3.
 
 # rcupp 0.1.3
